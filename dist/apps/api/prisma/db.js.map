@@ -1,0 +1,1 @@
+{"version":3,"file":"db.js","sourceRoot":"","sources":["../../../../apps/api/src/prisma/db.ts"],"names":[],"mappings":";;;AAAA,yBAAuB;AACvB,0DAAoD;AAEpD,mDAAiE;AAEpD,QAAA,EAAE,GAAG,IAAA,iBAAQ,EAAW;IACjC,YAAY,EAAZ,uBAAY;IACZ,GAAG,EAAE,OAAO,CAAC,GAAG,CAAC,cAAc,CAAE;CACpC,CAAC,CAAC"}

@@ -1,12 +1,13 @@
+// apps/api/src/modules/career-path/career-path.module.ts
 import { Module } from '@nestjs/common';
 import { CareerPathService } from './career-path.service';
 import { CareerPathController } from './career-path.controller';
-import { RecommendationsModule } from '../recommendations/recommendations.module'; // Adjust path as needed
-import { PrismaService } from '../../database/prisma.service';
+import { UsersModule } from '../users/users.module'; // ✅ plural
 
 @Module({
-  imports: [RecommendationsModule], // <--- ADD THIS LINE
+  imports: [UsersModule], // ✅ ensures UsersService is available
+  providers: [CareerPathService],
   controllers: [CareerPathController],
-  providers: [CareerPathService, PrismaService],
+  exports: [CareerPathService],
 })
-export class CareerPathModule {}
+export class CareerPathModule { }

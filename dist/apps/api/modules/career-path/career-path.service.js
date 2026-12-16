@@ -12,103 +12,35 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CareerPathService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../../database/prisma.service");
-const recommendations_service_1 = require("../recommendations/recommendations.service");
 let CareerPathService = class CareerPathService {
-    constructor(prisma, recommendations) {
+    constructor(prisma) {
         this.prisma = prisma;
-        this.recommendations = recommendations;
     }
-    async findCareerPath({ email, userId, }) {
-        if (!email && !userId) {
-            throw new common_1.BadRequestException('userId or email is required');
-        }
-        const user = await this.prisma.user.findFirst({
-            where: {
-                OR: [{ id: userId }, { email }],
-            },
-            include: {
-                skills: {
-                    include: {
-                        skill: true,
-                    },
-                },
-            },
+    async getCareerPathForUser(userId) {
+        const careerPath = await this.prisma.careerPath.findUnique({
+            where: { userId },
+            include: { roles: true },
         });
-        if (!user) {
-            throw new common_1.BadRequestException('User not found');
-        }
-        const roles = await this.prisma.role.findMany({
-            include: {
-                skills: {
-                    include: {
-                        skill: true,
-                    },
-                },
-            },
-            orderBy: { level: 'asc' },
-        });
-        const userSkillMap = new Map();
-        for (const us of user.skills) {
-            userSkillMap.set(us.skillId, us.level);
-        }
-        const careerPath = roles.map((role) => {
-            const missingSkills = role.skills
-                .map((rs) => {
-                const userLevel = userSkillMap.get(rs.skillId) ?? 0;
-                if (userLevel < rs.requiredLevel) {
-                    return {
-                        skillId: rs.skillId,
-                        skill: rs.skill.name,
-                        requiredLevel: rs.requiredLevel,
-                        currentLevel: userLevel,
-                        gap: rs.requiredLevel - userLevel,
-                    };
-                }
-                return null;
-            })
-                .filter((s) => s !== null);
-            return {
-                roleId: role.id,
-                title: role.title,
-                domain: role.domain,
-                level: role.level,
-                seniority: role.seniority,
-                missingSkills,
-                isEligible: missingSkills.length === 0,
-            };
-        });
-        const nextRole = careerPath.find((r) => !r.isEligible) ?? null;
-        let aiRecommendations = null;
-        if (nextRole && nextRole.missingSkills.length > 0) {
-            aiRecommendations =
-                await this.recommendations.generateRecommendations({
-                    roleTitle: nextRole.title,
-                    missingSkills: nextRole.missingSkills.map((s) => ({
-                        skill: s.skill,
-                        gap: s.gap,
-                    })),
-                });
+        if (!careerPath) {
+            throw new common_1.NotFoundException('Career path not found for user');
         }
         return {
-            user: {
-                id: user.id,
-                email: user.email,
-                fullName: user.fullName,
-            },
-            currentSkills: user.skills.map((s) => ({
-                name: s.skill.name,
-                level: s.level,
+            roles: careerPath.roles.map(role => ({
+                id: role.id,
+                name: role.name,
+                eligible: role.eligible,
+                readiness: role.readiness,
+                description: role.description,
+                missingSkills: role.missingSkills,
+                recommendations: role.recommendations,
+                resources: role.resources,
             })),
-            careerPath,
-            recommendedNextRole: nextRole,
-            aiRecommendations,
         };
     }
 };
 exports.CareerPathService = CareerPathService;
 exports.CareerPathService = CareerPathService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService,
-        recommendations_service_1.RecommendationsService])
+    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
 ], CareerPathService);
 //# sourceMappingURL=career-path.service.js.map

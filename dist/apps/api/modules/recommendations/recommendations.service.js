@@ -22,13 +22,14 @@ let RecommendationsService = class RecommendationsService {
             recommendations: input.missingSkills.map((s) => ({
                 skill: s.skill,
                 action: `Improve ${s.skill} by ${s.gap} level(s)`,
-                suggestedResources: [
-                    'Online course',
-                    'Hands-on project',
-                    'Mentorship',
-                ],
+                suggestedResources: ['Online course', 'Hands-on project', 'Mentorship'],
             })),
         };
+    }
+    async getRecommendationsForUser(userId) {
+        return this.prisma.recommendation.findMany({
+            where: { userId },
+        });
     }
 };
 exports.RecommendationsService = RecommendationsService;

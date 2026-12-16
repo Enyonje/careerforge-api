@@ -1,4 +1,5 @@
 import { PrismaClient, RoleSeniority } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 
 const prisma = new PrismaClient();
 
@@ -11,18 +12,23 @@ async function main() {
   await prisma.userSkill.deleteMany();
   await prisma.role.deleteMany();
   await prisma.skill.deleteMany();
+  await prisma.course.deleteMany();
   await prisma.user.deleteMany();
+
+  // Hash a dummy password
+  const hashedPassword = await bcrypt.hash('password123', 10);
 
   // USER
   const user = await prisma.user.create({
     data: {
       email: 'test@careerforge.dev',
       fullName: 'Test User',
+      password: hashedPassword, // ✅ required field
     },
   });
 
   // SKILLS
-  const skills = await prisma.skill.createMany({
+  await prisma.skill.createMany({
     data: [
       { name: 'JavaScript', category: 'Backend' },
       { name: 'TypeScript', category: 'Backend' },
@@ -102,6 +108,40 @@ async function main() {
       userId: user.id,
       roleId: juniorRole.id,
     },
+  });
+
+  // COURSES (affiliate links)
+  await prisma.course.createMany({
+    data: [
+      {
+        title: 'Docker & Kubernetes: The Practical Guide',
+        provider: 'Udemy',
+        url: 'https://udemy.com/course/docker-kubernetes/?ref=affiliate-id',
+        commission: 20,
+        skill: 'Node.js',
+      },
+      {
+        title: 'Mastering Prisma ORM',
+        provider: 'Coursera',
+        url: 'https://coursera.org/prisma-orm-course?ref=affiliate-id',
+        commission: 15,
+        skill: 'PostgreSQL',
+      },
+      {
+        title: 'GraphQL Fundamentals',
+        provider: 'Skillshare',
+        url: 'https://skillshare.com/graphql-course?ref=affiliate-id',
+        commission: 30,
+        skill: 'TypeScript',
+      },
+      {
+        title: 'NestJS Zero to Hero',
+        provider: 'LinkedIn Learning',
+        url: 'https://linkedin-learning.com/nestjs-course?ref=affiliate-id',
+        commission: 25,
+        skill: 'NestJS',
+      },
+    ],
   });
 
   console.log('✅ Seed completed successfully');

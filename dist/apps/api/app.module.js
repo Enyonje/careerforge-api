@@ -17,6 +17,7 @@ const auth_module_1 = require("./modules/auth/auth.module");
 const users_module_1 = require("./modules/users/users.module");
 const skills_module_1 = require("./modules/skills/skills.module");
 const roles_module_1 = require("./modules/roles/roles.module");
+const jobs_module_1 = require("./modules/jobs/jobs.module");
 const skill_gap_module_1 = require("./modules/skill-gap/skill-gap.module");
 const career_path_module_1 = require("./modules/career-path/career-path.module");
 const recommendations_module_1 = require("./modules/recommendations/recommendations.module");
@@ -33,6 +34,7 @@ exports.AppModule = AppModule = __decorate([
             users_module_1.UsersModule,
             skills_module_1.SkillsModule,
             roles_module_1.RolesModule,
+            jobs_module_1.JobsModule,
             skill_gap_module_1.SkillGapModule,
             career_path_module_1.CareerPathModule,
             recommendations_module_1.RecommendationsModule,

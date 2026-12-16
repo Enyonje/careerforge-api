@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
@@ -7,50 +8,65 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/* ======================
-   CORE DOMAIN MODELS
-====================== */
-
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  fullName  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id              String           @id @default(uuid())
+  email           String           @unique
+  fullName        String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  password        String
+  role            String           @default("learner")
+  careerPaths     CareerPath[]
+  jobs            Job[]
+  passwordResets  PasswordReset[]
+  recommendations Recommendation[]
+  roles           UserRole[]
+  skills          UserSkill[]
+}
 
-  skills UserSkill[]
-  roles  UserRole[]
+model PasswordReset {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
 }
 
 model Skill {
-  id          String   @id @default(uuid())
-  name        String   @unique
+  id          String      @id @default(uuid())
+  name        String      @unique
   category    String
   description String?
-  createdAt   DateTime @default(now())
-
-  users UserSkill[]
-  roles RoleSkill[]
+  createdAt   DateTime    @default(now())
+  roles       RoleSkill[]
+  users       UserSkill[]
 }
 
-enum RoleSeniority {
-  JUNIOR
-  MID
-  SENIOR
-  LEAD
+model Recommendation {
+  id     String @id @default(uuid())
+  userId String
+  text   String
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model CareerPath {
+  id     String @id @default(uuid())
+  userId String
+  title  String
+  steps  Json
+  user   User   @relation(fields: [userId], references: [id])
 }
 
 model Role {
   id        String        @id @default(uuid())
   title     String
   domain    String
-  level     Int
-  seniority RoleSeniority
   createdAt DateTime      @default(now())
+  seniority RoleSeniority
   updatedAt DateTime      @updatedAt
-
-  skills RoleSkill[]
-  users  UserRole[]
+  level     Int
+  skills    RoleSkill[]
+  users     UserRole[]
 
   @@unique([title, level])
 }
@@ -60,9 +76,8 @@ model UserSkill {
   userId  String
   skillId String
   level   Int
-
-  user  User  @relation(fields: [userId], references: [id])
-  skill Skill @relation(fields: [skillId], references: [id])
+  skill   Skill  @relation(fields: [skillId], references: [id])
+  user    User   @relation(fields: [userId], references: [id])
 
   @@unique([userId, skillId])
 }
@@ -72,20 +87,50 @@ model RoleSkill {
   roleId        String
   skillId       String
   requiredLevel Int
-
-  role  Role  @relation(fields: [roleId], references: [id])
-  skill Skill @relation(fields: [skillId], references: [id])
+  role          Role   @relation(fields: [roleId], references: [id])
+  skill         Skill  @relation(fields: [skillId], references: [id])
 
   @@unique([roleId, skillId])
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  title       String
+  provider    String
+  url         String   // affiliate tracking link
+  commission  Float    // percentage or fixed amount
+  skill       String   // linked skill (e.g. Docker, Prisma)
+}
+
+
+model Job {
+  id          String   @id @default(uuid())
+  title       String
+  company     String
+  location    String?
+  description String?
+  externalUrl String?
+  source      String?
+  verified    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
 }
 
 model UserRole {
   id     String @id @default(uuid())
   userId String
   roleId String
-
-  user User @relation(fields: [userId], references: [id])
-  role Role @relation(fields: [roleId], references: [id])
+  role   Role   @relation(fields: [roleId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
 
   @@unique([userId, roleId])
+}
+
+enum RoleSeniority {
+  JUNIOR
+  MID
+  SENIOR
+  LEAD
 }

@@ -56,6 +56,34 @@ CREATE TABLE "RoleSkill" (
     CONSTRAINT "RoleSkill_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE jobs (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  company VARCHAR(255) NOT NULL,
+  location VARCHAR(255),
+  type VARCHAR(50), -- Remote, Hybrid, On-site
+  description TEXT,
+  salary VARCHAR(100),
+  required_skills TEXT[],
+  readiness_threshold INT DEFAULT 70,
+  verified BOOLEAN DEFAULT true,
+  employer_id INT REFERENCES employers(id),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+
+CREATE TABLE jobs (
+  id SERIAL PRIMARY KEY,
+  title VARCHAR(255),
+  company VARCHAR(255),
+  location VARCHAR(255),
+  url TEXT,
+  verified BOOLEAN DEFAULT true,
+  required_skills TEXT[],
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+
 -- CreateTable
 CREATE TABLE "UserRole" (
     "id" TEXT NOT NULL,

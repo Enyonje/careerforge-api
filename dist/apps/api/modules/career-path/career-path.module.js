@@ -8,15 +8,18 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CareerPathModule = void 0;
 const common_1 = require("@nestjs/common");
-const career_path_controller_1 = require("./career-path.controller");
 const career_path_service_1 = require("./career-path.service");
+const career_path_controller_1 = require("./career-path.controller");
+const users_module_1 = require("../users/users.module");
 let CareerPathModule = class CareerPathModule {
 };
 exports.CareerPathModule = CareerPathModule;
 exports.CareerPathModule = CareerPathModule = __decorate([
     (0, common_1.Module)({
-        controllers: [career_path_controller_1.CareerPathController],
+        imports: [users_module_1.UsersModule],
         providers: [career_path_service_1.CareerPathService],
+        controllers: [career_path_controller_1.CareerPathController],
+        exports: [career_path_service_1.CareerPathService],
     })
 ], CareerPathModule);
 //# sourceMappingURL=career-path.module.js.map

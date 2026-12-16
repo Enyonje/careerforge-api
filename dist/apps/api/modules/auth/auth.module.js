@@ -9,30 +9,31 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthModule = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
-const passport_1 = require("@nestjs/passport");
 const auth_service_1 = require("./auth.service");
 const auth_controller_1 = require("./auth.controller");
-const jwt_strategy_1 = require("./strategies/jwt.strategy");
-const api_key_strategy_1 = require("./strategies/api-key.strategy");
-const config_1 = require("@nestjs/config");
+const jwt_strategy_1 = require("./jwt.strategy");
+const users_repository_1 = require("../users/users.repository");
+const prisma_service_1 = require("../../database/prisma.service");
+const mailer_service_1 = require("./mailer/mailer.service");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
 exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            passport_1.PassportModule,
-            jwt_1.JwtModule.registerAsync({
-                imports: [config_1.ConfigModule],
-                useFactory: async (config) => ({
-                    secret: config.get('JWT_SECRET') || 'super-secret',
-                    signOptions: { expiresIn: '1d' },
-                }),
-                inject: [config_1.ConfigService],
+            jwt_1.JwtModule.register({
+                secret: process.env.JWT_SECRET || 'supersecret',
+                signOptions: { expiresIn: '1d' },
             }),
         ],
+        providers: [
+            auth_service_1.AuthService,
+            jwt_strategy_1.JwtStrategy,
+            users_repository_1.UserRepository,
+            prisma_service_1.PrismaService,
+            mailer_service_1.MailerService,
+        ],
         controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService, jwt_strategy_1.JwtStrategy, api_key_strategy_1.ApiKeyStrategy],
         exports: [auth_service_1.AuthService],
     })
 ], AuthModule);

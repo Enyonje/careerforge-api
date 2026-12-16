@@ -1,15 +1,16 @@
-import { Controller, Get, Query } from '@nestjs/common';
+// apps/api/src/modules/career-path/career-path.controller.ts
+import { Controller, Get, Param } from '@nestjs/common';
 import { CareerPathService } from './career-path.service';
+import { CareerPathRequestDto, CareerPathResponseDto } from './dto/career-path.dto';
 
-@Controller('career-path')
+@Controller('v1/career-path') // ✅ include v1 so routes match
 export class CareerPathController {
-  constructor(private readonly careerPathService: CareerPathService) {}
+  constructor(private readonly careerPathService: CareerPathService) { }
 
-  @Get()
+  @Get(':userId')
   async getCareerPath(
-    @Query('email') email?: string,
-    @Query('userId') userId?: string,
-  ) {
-    return this.careerPathService.findCareerPath({ email, userId });
+    @Param() params: CareerPathRequestDto,
+  ): Promise<CareerPathResponseDto> {
+    return this.careerPathService.getCareerPathForUser(params.userId);
   }
 }

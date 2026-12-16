@@ -15,25 +15,25 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CareerPathController = void 0;
 const common_1 = require("@nestjs/common");
 const career_path_service_1 = require("./career-path.service");
+const career_path_dto_1 = require("./dto/career-path.dto");
 let CareerPathController = class CareerPathController {
     constructor(careerPathService) {
         this.careerPathService = careerPathService;
     }
-    async getCareerPath(email, userId) {
-        return this.careerPathService.findCareerPath({ email, userId });
+    async getCareerPath(params) {
+        return this.careerPathService.getCareerPathForUser(params.userId);
     }
 };
 exports.CareerPathController = CareerPathController;
 __decorate([
-    (0, common_1.Get)(),
-    __param(0, (0, common_1.Query)('email')),
-    __param(1, (0, common_1.Query)('userId')),
+    (0, common_1.Get)(':userId'),
+    __param(0, (0, common_1.Param)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, String]),
+    __metadata("design:paramtypes", [career_path_dto_1.CareerPathRequestDto]),
     __metadata("design:returntype", Promise)
 ], CareerPathController.prototype, "getCareerPath", null);
 exports.CareerPathController = CareerPathController = __decorate([
-    (0, common_1.Controller)('career-path'),
+    (0, common_1.Controller)('v1/career-path'),
     __metadata("design:paramtypes", [career_path_service_1.CareerPathService])
 ], CareerPathController);
 //# sourceMappingURL=career-path.controller.js.map

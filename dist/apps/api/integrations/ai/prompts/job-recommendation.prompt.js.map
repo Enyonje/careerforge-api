@@ -1,0 +1,1 @@
+{"version":3,"file":"job-recommendation.prompt.js","sourceRoot":"","sources":["../../../../../../apps/api/src/integrations/ai/prompts/job-recommendation.prompt.ts"],"names":[],"mappings":";;;AAAO,MAAM,uBAAuB,GAAG,CAAC,UAAoB,EAAE,UAAkB,EAAE,EAAE,CAAC;mDAClC,UAAU,CAAC,IAAI,CAAC,IAAI,CAAC;gCACxC,UAAU;;;;;;CAMzC,CAAC;AARW,QAAA,uBAAuB,2BAQlC"}
